@@ -24,7 +24,10 @@ impl fmt::Display for RacletteError {
         match self {
             RacletteError::InvalidGuest(reason) => write!(f, "Convive invalide : {reason}"),
             RacletteError::NegativeQuantity(grams) => {
-                write!(f, "La quantité de fromage ne peut pas être négative : {grams} g")
+                write!(
+                    f,
+                    "La quantité de fromage ne peut pas être négative : {grams} g"
+                )
             }
             RacletteError::UnknownCheese(cheese) => write!(f, "Fromage inconnu : {cheese}"),
             RacletteError::NoGuests => write!(f, "Pas de raclette sans convives !"),

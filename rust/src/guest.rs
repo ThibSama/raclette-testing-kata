@@ -11,7 +11,9 @@ pub struct Guest {
 impl Guest {
     pub fn new(name: &str, appetite: Appetite, vegetarian: bool) -> Result<Guest, RacletteError> {
         if name.trim().is_empty() {
-            return Err(RacletteError::InvalidGuest("un convive doit avoir un nom".to_string()));
+            return Err(RacletteError::InvalidGuest(
+                "un convive doit avoir un nom".to_string(),
+            ));
         }
         Ok(Guest {
             name: name.to_string(),
@@ -57,16 +59,26 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_vide() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let name = "";
+
+        // Act
+        let result = Guest::new(name, Appetite::Normal, false);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn refuse_un_nom_compose_uniquement_d_espaces() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let name = "   ";
+
+        // Act
+        let result = Guest::new(name, Appetite::Normal, false);
+
+        // Assert
+        assert!(matches!(result, Err(RacletteError::InvalidGuest(_))));
     }
 }

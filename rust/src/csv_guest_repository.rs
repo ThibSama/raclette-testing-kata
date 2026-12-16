@@ -38,7 +38,10 @@ impl GuestRepository for CsvGuestRepository {
     }
 
     fn save(&self, guest: &Guest) -> Result<(), RacletteError> {
-        let mut file = OpenOptions::new().create(true).append(true).open(&self.path)?;
+        let mut file = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path)?;
         writeln!(
             file,
             "{};{};{}",

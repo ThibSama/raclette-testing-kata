@@ -14,7 +14,10 @@ impl CheeseCalculator {
     /// Somme des portions de chaque convive, arrondie à la centaine de grammes supérieure
     /// (le fromager coupe par tranches de 100 g).
     pub fn cheese_for(&self, guests: &[Guest]) -> i32 {
-        let total: i32 = guests.iter().map(|guest| guest.appetite().cheese_grams()).sum();
+        let total: i32 = guests
+            .iter()
+            .map(|guest| guest.appetite().cheese_grams())
+            .sum();
         (total + CUT_GRAMS - 1) / CUT_GRAMS * CUT_GRAMS
     }
 }
@@ -46,23 +49,48 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn arrondit_a_la_centaine_de_grammes_superieure() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let guests = vec![
+            guest("truc", Appetite::Normal), // 200 g
+            guest("bidule", Appetite::Light),    // 150 g
+        ];
+
+        // Act
+        let grams = CheeseCalculator::new().cheese_for(&guests);
+
+        // Assert
+        assert_eq!(grams, 400);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn additionne_les_portions_de_tous_les_convives() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let guests = vec![
+            guest("truc", Appetite::Normal), // 200 g
+            guest("bidule", Appetite::Light),    // 150 g
+            guest("machin", Appetite::Hearty), // 300 g
+        ];
+
+        // Act
+        let grams = CheeseCalculator::new().cheese_for(&guests);
+
+        // Assert
+        assert_eq!(grams, 700);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn n_arrondit_pas_un_total_deja_multiple_de_100_g() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let guests = vec![
+            guest("truc", Appetite::Normal), // 200 g
+            guest("bidule", Appetite::Hearty), // 300 g
+        ];
+
+        // Act
+        let grams = CheeseCalculator::new().cheese_for(&guests);
+
+        // Assert
+        assert_eq!(grams, 500);
     }
 }

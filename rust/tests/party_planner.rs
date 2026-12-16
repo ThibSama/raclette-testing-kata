@@ -3,7 +3,9 @@
 
 mod common;
 
-use raclette::{CsvCheeseCatalog, CsvGuestRepository, PartyPlan, RaclettePartyPlanner, ShoppingList};
+use raclette::{
+    CsvCheeseCatalog, CsvGuestRepository, PartyPlan, RaclettePartyPlanner, ShoppingList,
+};
 use tempfile::tempdir;
 
 #[test]
@@ -16,7 +18,8 @@ fn prepare_le_plan_de_la_soiree_a_partir_des_fichiers_csv() {
         "name;appetite;vegetarian\nAlice;HEARTY;false\nBob;LIGHT;true\nChloé;NORMAL;false\nDavid;NORMAL;true\n",
     );
     let guests = CsvGuestRepository::new(guests_file);
-    let catalog = CsvCheeseCatalog::new(common::write_file(&dir, "cheeses.csv", common::CHEESES_CSV));
+    let catalog =
+        CsvCheeseCatalog::new(common::write_file(&dir, "cheeses.csv", common::CHEESES_CSV));
     let planner = RaclettePartyPlanner::new(&guests, &catalog);
 
     // Act

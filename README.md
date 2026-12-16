@@ -166,3 +166,79 @@ Ce projet est distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).
 
 ---
 Bonne raclette, et bons tests ! 🥔🧀
+
+---
+
+## Travail étudiant — bilan de livraison (Rust)
+
+> **État de livraison.** Exercice réalisé avec le langage **Rust**, livré dans son état actuel et volontairement interrompu avant la fin. Aucune implémentation n'a été reprise lors de la préparation de cette livraison.
+
+### Choix du langage et objectif pédagogique
+
+Le choix de Rust permet de pratiquer les tests unitaires et d'intégration dans un langage fortement typé : tests unitaires dans les modules (`#[cfg(test)]`), tests d'intégration dans `tests/`, doublures écrites à la main (`StubPrice`, `UnknownCheeseStub`, `InMemoryGuestRepository`), fichiers temporaires avec `tempfile` et propagation explicite des erreurs via `Result`. L'objectif pédagogique est d'apprendre à écrire des tests fidèles à la spécification, à couvrir les cas limites, puis à identifier et corriger les bugs qu'ils révèlent.
+
+### Avancement par module
+
+| Module | Périmètre | Tests actifs | Tests ignorés | Résultat de la passe |
+|---|---|---:|---:|---|
+| `Guest` | unitaire | 3 / 3 | 0 | 3 réussis |
+| `CheeseCalculator` | unitaire | 5 / 5 | 0 | 5 réussis |
+| `ShoppingListBuilder` | unitaire | 6 / 6 | 0 | 6 réussis ; bug corrigé |
+| `PriceCalculator` | unitaire | 7 / 7 | 0 | 6 réussis, 1 échoué ; bug corrigé |
+| `RaclettePartyPlanner` | unitaire | 2 / 4 | 2 | 2 réussis |
+| `CsvCheeseCatalog` | intégration | 1 / 3 | 2 | non exécuté lors de la passe |
+| `CsvGuestRepository` | intégration | 2 / 5 | 3 | non exécuté lors de la passe |
+| `RaclettePartyPlanner` | intégration | 1 / 3 | 2 | non exécuté lors de la passe |
+
+### Résultats des tests
+
+Passe unique exécutée depuis `rust/` avec `cargo test --locked --offline` :
+
+- cible `lib` : **22 réussis, 1 échoué, 2 ignorés** sur 25 tests ;
+- la commande s'arrête après cet échec : les trois cibles d'intégration (11 tests, dont 4 exemples actifs et 7 ignorés) n'ont pas été exécutées lors de cette passe.
+
+Inventaire complet du code : 36 tests, dont 27 actifs et 9 ignorés (2 unitaires, 7 d'intégration).
+
+Le test en échec est `price_calculator::tests::laisse_remonter_l_erreur_quand_le_fromage_est_inconnu`. Il utilise `STUB_PRICE_2490` (`StubPrice`) au lieu de `UnknownCheeseStub` : ce stub renvoie toujours un prix, donc l'appel ne produit pas d'erreur. Le code de production propage correctement l'erreur du fournisseur (`?`) ; le défaut est dans l'écriture du test et n'a pas été corrigé dans cette livraison documentaire.
+
+### Bugs identifiés et corrigés
+
+Deux bugs de production ont été identifiés par les tests unitaires et corrigés :
+
+1. **`PriceCalculator`** : la remise de 10 % n'était appliquée qu'au-delà de 2 kg (`>`), alors que la spécification la prévoit à partir de 2 kg inclus (`>=`). Corrigé ; le test `applique_10_pourcent_de_remise_a_partir_de_2_kg` passe.
+2. **`ShoppingListBuilder`** : le nombre de bocaux de cornichons utilisait une division entière (arrondi inférieur) au lieu d'un arrondi supérieur. Corrigé ; les tests pour 1 et 5 convives passent.
+
+Le troisième bug annoncé par la consigne (détectable uniquement par un test d'intégration) **n'est pas corrigé** à ce stade. La lecture du code montre que `CsvGuestRepository::save` crée un fichier sans écrire la ligne d'en-tête `name;appetite;vegetarian`, contrairement à la spécification ; le test d'intégration `ecrit_l_en_tete_csv_en_premiere_ligne_d_un_nouveau_fichier` reste ignoré et n'a donc pas été exécuté.
+
+### Point d'arrêt précis
+
+- `Guest`, `CheeseCalculator` et `ShoppingListBuilder` sont couverts et verts.
+- `PriceCalculator` est couvert, avec un test à corriger.
+- 2 tests unitaires de `RaclettePartyPlanner` restent à écrire.
+- Aucun test d'intégration n'a été écrit au-delà des exemples fournis ; le troisième bug n'est pas corrigé.
+
+### Travail restant
+
+1. Corriger le test `laisse_remonter_l_erreur_quand_le_fromage_est_inconnu` en utilisant `UnknownCheeseStub`.
+2. Écrire les 2 tests unitaires ignorés de `RaclettePartyPlanner`.
+3. Écrire les 7 tests d'intégration ignorés (`CsvCheeseCatalog` : 2, `CsvGuestRepository` : 3, planificateur intégré : 2).
+4. Corriger `CsvGuestRepository::save` pour écrire l'en-tête CSV à la création d'un fichier.
+5. Relancer toute la suite et obtenir un résultat entièrement vert, sans test ignoré.
+
+### Commandes de test
+
+Depuis la racine du dépôt :
+
+```bash
+cd rust
+cargo test --locked --offline
+```
+
+Par cible :
+
+```bash
+cargo test --locked --offline --lib
+cargo test --locked --offline --test csv_cheese_catalog
+cargo test --locked --offline --test csv_guest_repository
+cargo test --locked --offline --test party_planner
+```

@@ -32,7 +32,7 @@ impl ShoppingListBuilder {
             cheese_grams: self.cheese_calculator.cheese_for(guests),
             potato_grams: guest_count * POTATO_GRAMS_PER_GUEST,
             charcuterie_grams: meat_eaters * CHARCUTERIE_GRAMS_PER_MEAT_EATER,
-            pickle_jars: guest_count / GUESTS_PER_PICKLE_JAR,
+            pickle_jars: (guest_count + GUESTS_PER_PICKLE_JAR - 1) / GUESTS_PER_PICKLE_JAR,
         }
     }
 }
@@ -74,37 +74,73 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn prevoit_250_g_de_pommes_de_terre_par_convive() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let table = guests(4);
+
+        // Act
+        let list = ShoppingListBuilder::new().build(&table);
+
+        // Assert
+        assert_eq!(list.potato_grams, 1000);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn ne_prevoit_pas_de_charcuterie_pour_les_vegetariens() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let table = vec![
+            Guest::new("truc", Appetite::Normal, true).unwrap(),
+            Guest::new("bidule", Appetite::Normal, true).unwrap(),
+        ];
+
+        // Act
+        let list = ShoppingListBuilder::new().build(&table);
+
+        // Assert
+        assert_eq!(list.charcuterie_grams, 0);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn prevoit_un_bocal_de_cornichons_meme_pour_un_convive_seul() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let table = guests(1);
+
+        // Act
+        let list = ShoppingListBuilder::new().build(&table);
+
+        // Assert
+        assert_eq!(list.pickle_jars, 1);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn prevoit_un_bocal_de_cornichons_de_plus_des_le_5e_convive() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let table = guests(5);
+
+        // Act
+        let list = ShoppingListBuilder::new().build(&table);
+
+        // Assert
+        assert_eq!(list.pickle_jars, 2);
     }
 
     #[test]
-    #[ignore = "à écrire"]
     fn prevoit_une_liste_vide_quand_il_n_y_a_aucun_convive() {
-        // À vous de jouer !
-        todo!("test à écrire");
+        // Arrange
+        let table = guests(0);
+
+        // Act
+        let list = ShoppingListBuilder::new().build(&table);
+
+        // Assert
+        assert_eq!(
+            list,
+            ShoppingList {
+                cheese_grams: 0,
+                potato_grams: 0,
+                charcuterie_grams: 0,
+                pickle_jars: 0,
+            }
+        );
     }
 }

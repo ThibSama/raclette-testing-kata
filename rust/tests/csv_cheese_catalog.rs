@@ -15,7 +15,10 @@ fn catalog() -> (TempDir, CsvCheeseCatalog) {
 fn lit_le_prix_d_un_fromage_du_catalogue() {
     let (_dir, catalog) = catalog();
 
-    assert_eq!(catalog.price_per_kg_in_cents("raclette-valais").unwrap(), 3290);
+    assert_eq!(
+        catalog.price_per_kg_in_cents("raclette-valais").unwrap(),
+        3290
+    );
 }
 
 #[test]
